@@ -3,8 +3,21 @@
 const $=id=>document.getElementById(id), cvs=$('world'), portrait=$('portrait');
 ctx=cvs.getContext('2d',{alpha:false});ctx.imageSmoothingEnabled=false;
 const SAVE='yana-vanya-story-v2', N=STORY.length, TOTAL=STORY.filter(s=>s.item).length;
-let saved={chapter:0,collected:[],done:false,finished:false};
-try{let x=JSON.parse(localStorage.getItem(SAVE));if(x&&Array.isArray(x.collected))saved={chapter:Math.max(0,Math.min(N-1,Number(x.chapter)||0)),collected:x.collected.filter(i=>Number.isInteger(i)&&i>=0&&i<N&&STORY[i].item),done:!!x.done,finished:!!x.finished}}catch{}
+const challenges=[...new Set(STORY.map(s=>s.mini).filter(Boolean))];
+const freshSave=()=>({chapter:0,collected:[],wins:[],done:false,finished:false});
+let saved=freshSave(),replay=false;
+const paused=()=>$('menu').open||$('choice').open||$('gift').open;
+const wonAll=()=>challenges.length>0&&saved.wins.length===challenges.length;
+const hasProgress=()=>saved.chapter||saved.collected.length||saved.wins.length||saved.done||saved.finished;
+try{
+ const x=JSON.parse(localStorage.getItem(SAVE));
+ if(x&&Array.isArray(x.collected)){
+  saved.chapter=Number.isInteger(x.chapter)?Math.max(0,Math.min(N-1,x.chapter)):0;
+  saved.collected=[...new Set(x.collected.filter(i=>Number.isInteger(i)&&i>=0&&i<N&&STORY[i].item))];
+  saved.wins=challenges.filter(k=>Array.isArray(x.wins)&&x.wins.includes(k));
+  saved.done=!!x.done;saved.finished=!!x.finished;
+ }
+}catch{}
 let mode='title',chapter=0,phase='pre',dlg=-1,dialogLines=[],done=false,auto=true,transition=false,camera=0,now=0,toastTimer,mini=null,activeScene=STORY[0],sceneToken=0,stepClock=0;
 let musicEnabled=true;
 const bedTracks=Array.from({length:6},(_,i)=>new Audio('bed-beat-'+i+'.mp3'));let bedTrack=null;
@@ -22,6 +35,9 @@ function syncMusic(){
  bedTracks.forEach((a,i)=>{if(musicEnabled&&bedOverride&&i===bedTrack){a.volume=.32;a.play().catch(()=>{})}else a.pause()})
 }
 function updateHeader(){
+ const wins=saved.wins.length+' / '+challenges.length;
+ $('winCount').textContent='✓ '+wins;
+ $('chapBtn').setAttribute('aria-label','Главы. Мини-игр без пропуска: '+wins);
  $('count').textContent=saved.collected.length+' / '+TOTAL;
  let value=mode==='game'||mode==='mini'?Math.round((chapter+(done?1:Math.min(.85,player.x/exit)))/N*100):(mode==='end'||mode==='cinematic')?100:Math.round(saved.collected.length/TOTAL*100);
  $('percent').textContent=value+'%';$('progressFill').style.width=value+'%';
@@ -30,6 +46,7 @@ function updateHeader(){
 function setAuto(v){auto=v;$('autoBtn').textContent='Автоход: '+(v?'вкл':'выкл');$('autoBtn').setAttribute('aria-pressed',String(v))}
 function setMiniUI(v){$('miniPanel').hidden=!v;$('miniControls').hidden=!v;$('underbar').hidden=v;$('game').classList.toggle('mini-active',v)}
 function startAt(i,preserve=false){
+ replay=false;$('reward').hidden=true;$('miniFlash').classList.remove('win','fail');
  sceneToken++;$('finalGreeting').classList.remove('visible');$('game').classList.remove('cinematic');$('fade').style.transitionDuration='';$('fade').style.opacity=0;bedTrack=null;mode='game';chapter=i;activeScene={...STORY[i]};phase='pre';dlg=-1;transition=false;mini=null;done=preserve&&saved.chapter===i&&saved.done;camera=0;
  if(done&&activeScene.trip)activeScene={...activeScene,zone:'clockhouse',where:'Петербург • дом с круглыми окнами',npc:'vanya'};if(done&&activeScene.mini==='aivar')activeScene.npc='none';if(done&&activeScene.mini==='bed'){activeScene.npc='vanya';activeScene.stood=true}
  player={x:done?385:i===0?345:85,face:1,moving:false,done};controls.left=controls.right=false;
@@ -39,7 +56,26 @@ function startAt(i,preserve=false){
  saved.chapter=i;saved.done=done;saved.finished=false;save();updateHeader();syncMusic();
  if(i===N-1&&done){finish();return}if(i===N-2&&done){activeScene.cinematic=true;moveChapter(N-1,true);return}if(i===0&&!done){activeScene.sitting=true;showDialogue(activeScene.pre)}
 }
-function startNew(){if(saved.collected.length&&!confirm('Начать историю заново? Собранные воспоминания будут сброшены.'))return;saved={chapter:0,collected:[],done:false,finished:false};save();setAuto(true);startAt(0)}
+function ask(question,details,accept,action){
+ const box=$('choice');
+ $('question').textContent=question;$('details').textContent=details;
+ $('acceptChoice').textContent=accept;
+ $('cancelChoice').onclick=()=>box.close();
+ $('acceptChoice').onclick=()=>{box.close();action()};
+ if(mini)mini.keys={};
+ box.showModal();
+}
+function resetGame(){
+ if($('menu').open)$('menu').close();
+ clearTimeout(toastTimer);$('toast').classList.remove('show');
+ saved=freshSave();$('giftArt').removeAttribute('src');
+ $('continueBtn').hidden=true;$('startBtn').textContent='Начать путешествие';
+ setAuto(true);startAt(0);
+}
+function requestReset(){
+ ask('Начать с самого начала?','Все воспоминания, победы в мини-играх и доступ к подарку в этом браузере будут сброшены.','Сбросить всё',resetGame);
+}
+function startNew(){if(hasProgress())requestReset();else resetGame()}
 function showDialogue(lines){
  if(!lines?.length){afterDialogue();return}dialogLines=lines;dlg=0;player.moving=false;controls.left=controls.right=false;
  $('dialog').hidden=false;$('objectiveText').textContent='';$('objective').hidden=true;updateDialogue();
@@ -64,7 +100,15 @@ function afterDialogue(){
 }
 function openMini(){
  mode='mini';phase='mini';controls.left=controls.right=false;player.moving=false;$('hud').hidden=true;$('objective').hidden=true;$('dialog').hidden=true;
- setMiniUI(true);const kind=STORY[chapter].mini;mini=new MiniGame(kind,()=>{const completed=mini;setTimeout(()=>{if(mode==='mini'&&mini===completed)closeMini()},780)},miniPulse,bedMusic,(name,vol)=>gameSound.fx(name,vol));syncMusic();
+ setMiniUI(true);$('miniSkip').disabled=false;
+ const kind=STORY[chapter].mini;
+ const session=new MiniGame(kind,()=>{
+  if(mode!=='mini'||session!==mini)return;
+  $('miniSkip').disabled=true;
+  if(!saved.wins.includes(kind)){saved.wins.push(kind);save();updateHeader()}
+  setTimeout(()=>{if(mode==='mini'&&mini===session)closeMini()},780);
+ },miniPulse,bedMusic,(name,vol)=>gameSound.fx(name,vol));
+ mini=session;syncMusic();
  $('miniTitle').textContent=MINI[kind][0];$('miniStatus').textContent=mini.status();
  $('miniAction').textContent={dice:'Бросить кубик',wolf:'Прыжок',keeper:'Прыжок',blanket:'Тянуть',bed:'Тянуть',photo:'Снять',guard:'Отразить',theatre:'Опустить клешню',doodle:'Штрих'}[kind]||'Действие';
  $('miniAction').hidden=['delivery','maze','dance','climb','squash','cocktails','fire','dough','aivar','doodle','rats','plus'].includes(kind);
@@ -72,6 +116,10 @@ function openMini(){
  updateHeader();
 }
 function closeMini(){
+ if(replay&&mode==='mini'){
+  replay=false;mini=null;$('miniFlash').classList.remove('win','fail');
+  finish();return;
+ }
  if(mode!=='mini')return;bedMusic(null);$('miniFlash').classList.remove('win','fail');mini=null;setMiniUI(false);mode='game';phase='post';$('hud').hidden=false;$('objective').hidden=true;
  if(STORY[chapter].trip){activeScene={...STORY[chapter],zone:'clockhouse',where:'Петербург • дом с круглыми окнами',npc:'vanya'};player.x=354;camera=100;$('where').textContent=activeScene.where}
  if(STORY[chapter].mini==='aivar')activeScene.npc='none';if(STORY[chapter].mini==='bed'){activeScene.npc='vanya';activeScene.stood=true}
@@ -84,8 +132,8 @@ function completeScene(){
  if(chapter===N-1){startFinale();return}if(chapter===N-2){activeScene.cinematic=true;$('objective').hidden=true;moveChapter(N-1,true)}
 }
 function next(){
- if($('menu').open||transition)return;
- if(mode==='title'){if(saved.finished)finish();else if(saved.collected.length||saved.chapter||saved.done)startAt(saved.chapter,true);else startNew();return}
+ if(paused()||transition)return;
+ if(mode==='title'){if(saved.finished)finish();else if(hasProgress())startAt(saved.chapter,true);else startNew();return}
  if(mode==='mini'){if(!mini?.finished){mini?.press('action');mini?.release('action')}return}
  if(mode!=='game')return;
  syncMusic();
@@ -107,10 +155,29 @@ function startFinale(){
  setTimeout(()=>{if(token!==sceneToken||mode!=='cinematic')return;$('fade').style.transitionDuration='3.2s';$('fade').style.opacity=1},4700);
  setTimeout(()=>{if(token===sceneToken&&mode==='cinematic')finish()},8350);
 }
-function finish(){sceneToken++;bedTrack=null;mode='end';$('game').classList.remove('cinematic');$('finalGreeting').classList.remove('visible');$('fade').style.transitionDuration='1s';$('fade').style.opacity=0;transition=false;player.moving=false;syncMusic();setMiniUI(false);$('hud').hidden=true;$('objective').hidden=true;$('dialog').hidden=true;$('titleScreen').hidden=true;$('endScreen').hidden=false;$('autoBtn').disabled=true;saved.finished=true;saved.done=true;save();updateHeader()}
+function showReward(){
+ $('underbar').hidden=true;
+ $('rewardCount').textContent='БЕЗ ПРОПУСКА  ·  '+saved.wins.length+' / '+challenges.length;
+ $('rewardText').textContent=wonAll()?'Все мини-игры пройдены!':'Для тайного подарка нужно пройти все мини игры!';
+ $('rewardBtn').textContent=wonAll()?'Открыть тайный подарок ♥':'Доиграть';
+ $('reward').hidden=false;
+}
+$('rewardBtn').onclick=()=>{
+ if(mode!=='end')return;
+ if(!wonAll()){openMenu('missing');return}
+ $('giftArt').src='winter.png';$('gift').showModal();gameSound.fx('sparkle');
+};
+$('closeGift').onclick=()=>$('gift').close();
+function replayMissing(i){
+ if(mode!=='end'||!STORY[i].mini||saved.wins.includes(STORY[i].mini))return;
+ replay=true;chapter=i;activeScene={...STORY[i]};done=false;dlg=-1;
+ $('endScreen').hidden=true;$('reward').hidden=true;openMini();
+}
+function finish(){
+ chapter=N-1;activeScene=STORY[chapter];sceneToken++;bedTrack=null;mode='end';$('game').classList.remove('cinematic');$('finalGreeting').classList.remove('visible');$('fade').style.transitionDuration='1s';$('fade').style.opacity=0;transition=false;player.moving=false;syncMusic();setMiniUI(false);$('hud').hidden=true;$('objective').hidden=true;$('dialog').hidden=true;$('titleScreen').hidden=true;$('endScreen').hidden=false;$('autoBtn').disabled=true;saved.finished=true;saved.done=true;save();updateHeader();showReward()}
 function update(dt){
- if(mode==='mini'){if(!$('menu').open&&mini)mini.update(dt);return}
- if(mode!=='game'||transition||dlg>=0||$('menu').open){player.moving=false;return}
+ if(mode==='mini'){if(!paused()&&mini)mini.update(dt);return}
+ if(mode!=='game'||transition||dlg>=0||paused()){player.moving=false;return}
  let dir=phase==='leavingHome'?1:(controls.right||auto?1:0)-(controls.left?1:0);
  if(dir){player.face=dir;player.moving=true;player.x=Math.max(24,Math.min(WORLD-20,player.x+dir*speed*dt))}else player.moving=false;
  if(player.moving){stepClock-=dt;if(stepClock<=0){gameSound.fx(activeScene.zone==='rink'?'skate':'step',.48);stepClock=.30}}else stepClock=0;
@@ -119,21 +186,39 @@ function update(dt){
  let target=Math.max(0,Math.min(WORLD-W,player.x-250));camera+=(target-camera)*Math.min(1,dt*8);if(Math.abs(target-camera)<.2)camera=target;
 }
 let last=performance.now(),frame=0;
-function loop(time){let dt=Math.min(.3,(time-last)/1000);last=time;if(!$('menu').open)now+=dt;update(dt);
+function loop(time){let dt=Math.min(.3,(time-last)/1000);last=time;if(!paused())now+=dt;update(dt);
  if(mode==='mini'&&mini){mini.draw();if(frame%4===0){$('miniStatus').textContent=mini.status();if(mini.kind==='bed')$('miniAction').hidden=!!mini.bedPuzzle}}
  else{let s=mode==='title'||mode==='end'?STORY[N-1]:activeScene;renderScene(s,mode==='title'||mode==='end'?25:camera,now,player,dlg>=0,mode==='title'||mode==='end')}
  if(++frame%12===0&&(mode==='game'||mode==='mini'))updateHeader();requestAnimationFrame(loop)
 }
 function openMenu(kind){controls.left=controls.right=false;if(mini)mini.keys={};const menu=$('menu'),body=$('menuBody');body.replaceChildren();
+ $('resetBtn').hidden=kind!=='chap';
+ if(kind==='missing'){
+  $('modalKicker').textContent='БЕЗ ПРОПУСКА  ·  '+saved.wins.length+' / '+challenges.length;
+  $('modalTitle').textContent='Осталось пройти';
+  const list=document.createElement('div');list.className='chapter-list';
+  STORY.forEach((s,i)=>{
+   if(!s.mini||saved.wins.includes(s.mini))return;
+   const b=document.createElement('button');b.className='chapter-row';b.textContent=MINI[s.mini][0];
+   b.onclick=()=>{menu.close();replayMissing(i)};list.append(b);
+  });
+  body.append(list);menu.showModal();menu.scrollTop=0;return;
+ }
  $('modalKicker').textContent=kind==='mem'?'СУНДУЧОК':'ПУТЕШЕСТВИЕ';$('modalTitle').textContent=kind==='mem'?'Наши воспоминания':'Главы истории';
- let note=document.createElement('p');note.className='modal-note';note.textContent=kind==='mem'?'Собрано '+saved.collected.length+' из '+TOTAL+'. Открывай памятные предметы, проходя историю.':'Можно открыть любую сцену и сыграть в её мини-игру отдельно.';body.append(note);
+ let note=document.createElement('p');note.className='modal-note';note.textContent=kind==='mem'?'Собрано '+saved.collected.length+' из '+TOTAL+'. Открывай памятные предметы, проходя историю.':'Без пропуска: '+saved.wins.length+' из '+challenges.length+'. Галочка отмечает победу. Выберите главу, чтобы переиграть её.';body.append(note);
  let list=document.createElement('div');list.className=kind==='mem'?'memory-list':'chapter-list';
- STORY.forEach((sc,i)=>{if(kind==='mem'){if(!sc.item)return;let card=document.createElement('div');let unlocked=saved.collected.includes(i);card.className='memory'+(!unlocked?' locked':'');card.append(iconCanvas(unlocked?sc.icon:'heart'));let label=document.createElement('span');label.textContent=unlocked?sc.item:'???';card.append(label);list.append(card)}else{let row=document.createElement('button');row.className='chapter-row'+(mode==='game'&&i===chapter?' current':'');let title=document.createElement('span');title.textContent=sc.title;let state=document.createElement('span');state.textContent=saved.collected.includes(i)?'♥':sc.mini?'◈':'';row.append(title,state);row.onclick=()=>{menu.close();setAuto(true);startAt(i,false)};list.append(row)}});
+ STORY.forEach((sc,i)=>{if(kind==='mem'){if(!sc.item)return;let card=document.createElement('div');let unlocked=saved.collected.includes(i);card.className='memory'+(!unlocked?' locked':'');card.append(iconCanvas(unlocked?sc.icon:'heart'));let label=document.createElement('span');label.textContent=unlocked?sc.item:'???';card.append(label);list.append(card)}else{let row=document.createElement('button');row.className='chapter-row'+(mode==='game'&&i===chapter?' current':'');let title=document.createElement('span');title.textContent=sc.title;let state=document.createElement('span');state.textContent=sc.mini?(saved.wins.includes(sc.mini)?'✓':'◈'):(saved.collected.includes(i)?'♥':'');if(sc.mini&&saved.wins.includes(sc.mini)){state.className='won';state.title='Пройдено без пропуска'}row.append(title,state);row.onclick=()=>{menu.close();setAuto(true);startAt(i,false)};list.append(row)}});
  body.append(list);menu.showModal()
 }
  $('memBtn').onclick=()=>openMenu('mem');$('chapBtn').onclick=()=>openMenu('chap');$('endMem').onclick=()=>openMenu('mem');$('closeMenu').onclick=()=>$('menu').close();
- $('startBtn').onclick=startNew;$('continueBtn').onclick=()=>{if(saved.finished)finish();else startAt(saved.chapter,true)};$('restartBtn').onclick=()=>{saved={chapter:0,collected:[],done:false,finished:false};save();setAuto(true);startAt(0)};
- $('nextBtn').onclick=next;$('actionBtn').onclick=next;$('autoBtn').onclick=()=>setAuto(!auto);$('miniSkip').onclick=closeMini;
+ $('startBtn').onclick=startNew;$('continueBtn').onclick=()=>{if(saved.finished)finish();else startAt(saved.chapter,true)};$('restartBtn').onclick=requestReset;$('resetBtn').onclick=requestReset;
+ $('nextBtn').onclick=next;$('actionBtn').onclick=next;$('autoBtn').onclick=()=>setAuto(!auto);$('miniSkip').onclick=()=>{
+  if(mode!=='mini'||!mini||mini.finished)return;
+  const current=mini;
+  ask('Пропустить мини-игру?',saved.wins.includes(mini.kind)?'Предыдущая победа сохранится.':'Пропуск не засчитывается как победа. Можно будет вернуться позже.','Пропустить',()=>{
+   if(mode==='mini'&&mini===current&&!mini.finished)closeMini();
+  });
+ };
  $('musicBtn').onclick=()=>{musicEnabled=!musicEnabled;$('musicBtn').setAttribute('aria-pressed',String(musicEnabled));$('musicBtn').textContent=musicEnabled?'♪':'♪ выкл';gameSound.setEnabled(musicEnabled);syncMusic()};
  const full=$('fullBtn');
  full.hidden=!document.fullscreenEnabled;
@@ -158,12 +243,12 @@ function openMenu(kind){controls.left=controls.right=false;if(mini)mini.keys={};
  function canvasPointer(e,type){if(mode!=='mini'||!mini||mini.finished)return;let b=cvs.getBoundingClientRect(),left=b.left,top=b.top,bw=b.width,bh=b.height;if(getComputedStyle(cvs).objectFit==='contain'){let scale=Math.min(bw/W,bh/H);let w=W*scale,h=H*scale;left+=(bw-w)/2;top+=(bh-h)/2;bw=w;bh=h}let x=(e.clientX-left)*W/bw,y=(e.clientY-top)*H/bh;if(type==='down'&&(x<0||x>W||y<0||y>H))return;if(type==='down'){e.preventDefault();cvs.setPointerCapture(e.pointerId)}if(type==='move'&&!e.buttons&&['dough','aivar','blanket','bed','doodle'].includes(mini.kind))return;mini.pointer(type,x,y)}
  cvs.addEventListener('pointerdown',e=>canvasPointer(e,'down'));cvs.addEventListener('pointermove',e=>canvasPointer(e,'move'));cvs.addEventListener('pointerup',e=>canvasPointer(e,'up'));cvs.addEventListener('pointercancel',e=>canvasPointer(e,'up'));
  function keyName(e){return {KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',Space:'action',Enter:'action',KeyE:'action'}[e.code]}
- window.addEventListener('keydown',e=>{if($('menu').open)return;let k=keyName(e);if(!k)return;
+ window.addEventListener('keydown',e=>{if(paused())return;let k=keyName(e);if(!k)return;
  if(mode==='mini'){e.preventDefault();if(mini?.finished)return;if(!e.repeat)mini?.press(k);return}
  if(k==='action'){if(e.target instanceof HTMLButtonElement&&e.code==='Enter')return;e.preventDefault();if(!e.repeat)next();return}
  if(['left','right'].includes(k)){e.preventDefault();if(mode==='game'&&dlg<0){controls[k]=true;if(k==='left'&&auto)setAuto(false)}}});
  window.addEventListener('keyup',e=>{let k=keyName(e);if(k){controls[k]=false;mini?.release(k)}});
  window.addEventListener('blur',()=>{controls.left=controls.right=false;if(mini)mini.keys={}});
- setAuto(true);if(saved.collected.length||saved.chapter||saved.done||saved.finished){$('continueBtn').hidden=false;$('startBtn').textContent='Начать заново'}
+ setAuto(true);if(hasProgress()){$('continueBtn').hidden=false;$('startBtn').textContent='Начать заново'}
  updateHeader();requestAnimationFrame(loop);
 })();

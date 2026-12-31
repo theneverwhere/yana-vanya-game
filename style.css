@@ -126,3 +126,55 @@
  .title-content .primary,.title-content .secondary{min-height:35px;padding:6px 14px}
  .touch-controls .move{min-height:44px}
 }
+
+/* Completion, confirmations and the post-credits gift */
+#winCount,.chapter-row span.won{color:var(--mint);font-weight:bold;white-space:nowrap}
+#winCount{padding-left:6px}
+#miniStatus{margin-left:auto}
+#miniSkip{margin-left:clamp(6px,3vw,42px);color:var(--muted);background:transparent}
+#miniControls .mini-actions{margin-left:auto}
+#miniControls:has(.dpad[hidden]):has(#miniAction[hidden]){display:none}
+#miniControls:has(.dpad[hidden]) .mini-actions{margin-inline:auto}
+#miniControls:has(#miniAction[hidden]) .dpad{margin-inline:auto}
+#miniControls:has(#miniAction[hidden]) .mini-actions{display:none}
+#resetBtn{display:block;color:var(--rose);margin:18px auto 0;min-height:44px}
+#choice{width:min(440px,94vw);padding:22px}
+#question{font:normal 26px Georgia,serif;margin:0}
+#details,#rewardText{font:15px/1.4 system-ui,sans-serif}
+.choices,.gift-top,#reward{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.choices{margin-top:22px;flex-wrap:wrap}
+.choices button,#rewardBtn{min-height:44px}
+#reward{border-top:1px solid #665567;background:#211e30;padding:14px 18px}
+#rewardText{margin:5px 0 0}
+#rewardBtn{flex:none}
+#gift{width:min(92vw,calc(100dvh - 106px),850px);padding:10px 12px;max-height:98dvh;text-align:center;border:1px solid var(--gold)}
+.gift-top{padding-bottom:8px}
+#giftArt{display:block;width:100%;height:auto;image-rendering:pixelated}
+#gift a{display:block;padding:10px 0 2px;color:var(--gold);font-size:14px}
+@media(max-width:550px){
+ .header-actions{width:100%;justify-content:space-between}
+ #chapBtn{flex:1}
+ #winCount{padding-left:2px;letter-spacing:-.4px}
+ #miniPanel{align-items:center;padding:6px;gap:4px}
+ #miniTitle{font-size:14px;overflow-wrap:anywhere}
+ #miniSkip{margin-left:4px;padding:4px;font-size:10px}
+ #miniStatus{max-width:34%;font-size:11px}
+ #reward{flex-direction:column;text-align:center;padding:12px;gap:8px}
+ #rewardText{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #app:has(#endScreen:not([hidden])) .brand,#app:has(#endScreen:not([hidden])) footer{display:none}
+ #app:has(#endScreen:not([hidden])) header{justify-content:center}
+ #app:has(#endScreen:not([hidden])) #stage{min-height:174px}
+ #endScreen .end-content{gap:4px}
+ #endScreen .end-content h1{font-size:min(7dvh,32px)}
+ #endScreen .end-content p{font-size:11px}
+ #reward{padding:5px 10px}
+ #rewardText{font-size:12px;margin:2px 0 0}
+ #rewardCount{font-size:9px}
+ #rewardBtn{font-size:12px;padding:5px 8px;min-height:36px}
+ #gift{width:min(88vw,calc(100dvh - 78px));padding:4px}
+ .gift-top{padding-bottom:2px}
+ #gift a{font-size:11px;padding:4px}
+ #gift .quiet{min-height:28px;padding:4px 8px}
+}
