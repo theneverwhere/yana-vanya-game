@@ -1,0 +1,128 @@
+:root{color-scheme:dark;--bg:#100f1b;--panel:#1c192b;--line:#3a344d;--cream:#f7e6cb;--muted:#aca0b8;--rose:#f3a7a3;--gold:#e5bd83;--mint:#8fc4a6}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--cream);font-family:ui-monospace,Consolas,"Courier New",monospace}body{background:radial-gradient(ellipse at 45% 12%,#282037 0%,#151320 55%,#0e0d16 100%);display:flex;min-height:100dvh;justify-content:center}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border-radius:3px}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid var(--rose);outline-offset:3px}button:hover:not(:disabled){filter:brightness(1.15)}[hidden]{display:none!important}#app{width:min(100%,1320px);padding:clamp(10px,2.5vw,28px);display:flex;flex-direction:column;justify-content:center;gap:15px}header,footer,#underbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{min-height:42px}.brand{display:flex;align-items:center;gap:9px;font-size:14px;letter-spacing:1px;font-weight:bold}.tiny-heart{color:var(--rose);font-size:18px}.dim{font-size:11px;letter-spacing:0;color:var(--muted);font-weight:normal}.header-actions{display:flex;gap:7px}.quiet{background:#211e30;border:1px solid var(--line);min-height:36px;padding:7px 11px;font-size:13px}.quiet .tiny-heart{font-size:13px}#game{border:1px solid #51425f;background:#191625;box-shadow:0 20px 65px #080610b5;position:relative}#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#171524;isolation:isolate}#world{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}#stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#0d0c1d42,transparent 24%,transparent 80%,#07061050);box-shadow:inset 0 0 34px #17112644}.scene-hud{position:absolute;z-index:2;top:23px;left:25px;text-shadow:2px 2px #171625;max-width:80%}.label{font-size:11px;letter-spacing:2px;color:#f3a7a3;font-weight:bold}.where{font-size:12px;color:#f5d7a6;margin-top:6px}.scene-title{font-weight:bold;font-size:clamp(13px,2vw,25px);margin-top:4px;line-height:1.15}#objective{position:absolute;top:24px;right:24px;z-index:3;max-width:42%;background:#171626e8;padding:10px 13px;border:1px solid #887265;font-size:12px;line-height:1.4;display:flex;gap:8px}.diamond{color:var(--gold)}#toast{z-index:7;position:absolute;left:50%;top:22%;transform:translate(-50%,-6px);background:#201d35ed;border:1px solid #d7ac7c;padding:10px 16px;color:#fae4bc;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;font-size:14px;box-shadow:3px 4px #110e1d80}#toast.show{opacity:1;transform:translate(-50%,0)}#fade{z-index:8;position:absolute;inset:0;background:#15111e;opacity:0;pointer-events:none;transition:opacity .38s}.screen-overlay{z-index:5;position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:linear-gradient(90deg,#100e1bd6 0%,#171321b5 42%,#15132228 100%)}.title-content{display:flex;flex-direction:column;align-items:center;gap:clamp(7px,1.1vw,16px);max-width:90%;text-shadow:2px 2px #120e20}.eyebrow{font-size:11px;letter-spacing:2.4px;color:var(--gold);font-weight:bold}.title-content h1{font-family:Georgia,serif;font-weight:normal;font-size:clamp(38px,7.5vw,105px);line-height:.91;letter-spacing:-.045em;margin:0;text-shadow:4px 5px #281829}.title-content h1 span{font:inherit;color:var(--rose);font-size:.45em;vertical-align:middle;letter-spacing:0}.title-content p{font-size:clamp(11px,1.4vw,17px);color:#f9dfbc;margin:0;max-width:500px;line-height:1.5}.primary,.secondary{min-height:42px;padding:10px 25px;font-size:clamp(12px,1.4vw,16px);font-weight:bold}.primary{background:#f3c590;color:#2c2032;border:1px solid #fff1d0;box-shadow:0 4px 0 #7f4d59;text-shadow:none}.secondary{background:#231f32d9;border:1px solid #ad8b7e;color:#ffe6cb}.small{font-size:11px;color:#b7aabb}#dialog{position:absolute;bottom:20px;left:20px;right:20px;z-index:6;background:#171526f5;border:2px solid #88705f;outline:2px solid #241d33;box-shadow:0 6px 0 #100f1e9e;min-height:110px;padding:13px;display:flex;align-items:center;gap:16px}#portrait{width:76px;height:76px;image-rendering:pixelated;flex-shrink:0;border:1px solid #756078;background:#302739}#speaker{color:var(--gold);font-size:14px;font-weight:bold;letter-spacing:.6px;margin-bottom:5px}.dialog-copy{flex:1;min-width:0}#line{margin:0;font-family:system-ui,sans-serif;font-size:clamp(15px,1.65vw,21px);line-height:1.38;color:#f9e8d4}.dialog-actions{align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:8px;flex-shrink:0}#lineCount{font-size:11px;color:var(--muted)}.advance{background:#f0c391;border:1px solid #fff1d0;color:#2c2032;padding:8px 13px;min-height:40px;font-weight:bold;font-size:14px}.advance span{color:#915b65}#underbar{padding:12px 16px;border-top:1px solid #44364e;min-height:59px}.progress-wrap{min-width:150px;width:29%}.progress-label{font-size:10px;letter-spacing:1px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.progress-track{height:5px;background:#40354b;margin-top:7px}.progress-track div{height:100%;width:0%;background:linear-gradient(90deg,#d58d93,#f3c590);transition:width .4s}.key-help{color:#b8acc5;font-size:12px;white-space:nowrap}kbd{background:#2c263a;padding:4px 6px;border:1px solid #5b4e68;border-bottom-width:2px;font:inherit;color:#e9dfd0}.divider{margin:0 6px;color:#665973}.auto{font-size:12px}.touch-controls{display:none;justify-content:space-between;padding:9px 13px 13px;gap:10px;touch-action:none}.touch-controls>div{display:flex;gap:8px}.move{min-width:65px;min-height:58px;background:#32283e;border:1px solid #66546e;font-size:24px;box-shadow:0 4px 0 #100f1b}.move.active{background:#815c70;transform:translateY(3px);box-shadow:0 1px 0 #100f1b}.move.action{font-size:16px;padding:0 22px;background:#c38c83;color:#160f1d}footer{font-size:11px;color:#908399}footer .tiny-heart{font-size:12px}dialog{width:min(660px,calc(100% - 26px));max-height:85dvh;color:var(--cream);background:#201c30;border:1px solid #7a647c;padding:22px;box-shadow:0 20px 80px #0009;overflow:auto}dialog::backdrop{background:#0a0914bf;backdrop-filter:blur(5px)}.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}.modal-head h2{font-family:Georgia,serif;font-size:30px;margin:6px 0}.memory-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.memory{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:100px;padding:9px;background:#2b253a;border:1px solid #473c50;text-align:center;font-size:12px;line-height:1.35}.memory canvas{image-rendering:pixelated;width:42px;height:42px}.memory.locked{opacity:.45}.chapter-list{display:flex;flex-direction:column;gap:5px}.chapter-row{display:flex;align-items:center;gap:10px;text-align:left;padding:11px;background:#292336;border:1px solid #44394e}.chapter-row.current{border-color:#dfad84}.chapter-row span:first-child{color:var(--gold);min-width:23px}.chapter-row span:last-child{margin-left:auto;color:var(--muted);font-size:11px}.modal-note{color:var(--muted);font-size:12px;margin:0 0 15px;line-height:1.5}#game:fullscreen{display:flex;flex-direction:column;justify-content:center;background:#100f1b}#game:fullscreen #stage{max-height:calc(100dvh - 65px);height:auto;width:100%;aspect-ratio:16/9}#game:fullscreen #world{object-fit:contain}
+@media(max-width:760px),(pointer:coarse){.touch-controls{display:flex}.key-help{display:none}#app{padding:9px;justify-content:center;gap:8px}header{gap:4px}.brand{font-size:12px}.dim{display:none}.quiet{padding:6px 9px;font-size:11px;min-height:34px}.scene-hud{left:10px;top:10px}.scene-title{font-size:15px}.where{font-size:10px;margin-top:3px}.label{font-size:9px;letter-spacing:1px}#objective{right:9px;top:9px;font-size:10px;padding:5px;max-width:43%}#dialog{left:7px;right:7px;bottom:8px;padding:8px;min-height:78px;gap:9px}#portrait{width:42px;height:42px}#line{font-size:13px;line-height:1.3}#speaker{font-size:12px;margin-bottom:3px}.advance{padding:6px 7px;font-size:11px;min-height:30px}#lineCount{font-size:10px}.title-content{gap:7px}.title-content h1{font-size:clamp(29px,8vw,63px)}.title-content .eyebrow{font-size:9px;letter-spacing:1px}.title-content .small{display:none}.primary,.secondary{min-height:32px;padding:6px 14px;font-size:12px}.title-content p{font-size:11px;line-height:1.25}#underbar{padding:9px 12px}.progress-wrap{width:52%}footer span:last-child{display:none}.memory-list{grid-template-columns:repeat(2,1fr)}#toast{font-size:11px;padding:6px 9px}}
+@media(max-width:550px) and (orientation:portrait){#stage:has(#dialog:not([hidden])){aspect-ratio:auto;overflow:visible}#stage:has(#dialog:not([hidden])) #world{height:auto;aspect-ratio:16/9}#stage:has(#dialog:not([hidden]))::after{bottom:auto;height:auto;aspect-ratio:16/9}#dialog{position:relative;inset:auto;min-height:100px;margin:0 5px 5px}#line{font-size:15px}.dialog-actions{min-width:42px}#portrait{width:44px;height:44px}#game:fullscreen #stage{max-height:none}}
+@media(min-width:761px) and (pointer:fine){#titleScreen .title-content{width:54%;margin-right:41%;max-width:58%}#titleScreen{background:linear-gradient(90deg,#100e1bd6 0%,#171321ac 40%,#15132219 100%)}}
+@media(max-width:420px) and (orientation:portrait){#titleScreen .title-content{gap:5px}.title-content h1{font-size:35px}.title-content .eyebrow{font-size:8px}.title-content p{font-size:10px;max-width:80%}}
+.modal-head{position:sticky;top:-22px;background:#201c30;z-index:1;padding:14px 0 10px;margin:-14px 0 12px;border-bottom:1px solid #41364c}
+/* Version 0.2: dialogue portraits, separate narration, and full-screen mini-games. */
+.scene-hud .where{font-size:13px;color:#e3cbb2;letter-spacing:.6px}
+.scene-hud .scene-title{font-size:clamp(19px,2.3vw,32px);text-shadow:3px 3px #191426;max-width:100%}
+#dialog{border-color:#ad9a86;border-left-width:5px;min-height:118px;transition:background-color .15s}
+#dialog.yana{border-left-color:#a7cf93}#dialog.vanya{border-left-color:#e5a58b}
+#dialog.yana #speaker{color:#bcdaa4}#dialog.vanya #speaker{color:#f0ad93}
+#dialog.chat{background:#242c3bf7;border-color:#8ca89d}
+#dialog #line{white-space:pre-wrap}
+#dialog.narration{background:#08080ef8;border-color:#161522;border-left-width:2px;text-align:center;min-height:98px;align-items:center}
+#dialog.narration #portrait,#dialog.narration #speaker{display:none}
+#dialog.narration #line{font-family:Georgia,serif;color:#f0e8df;font-size:clamp(17px,2.2vw,24px);font-style:italic}
+#dialog.narration .dialog-actions{align-self:center}
+#miniPanel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 19px;background:#1c192b;border-bottom:1px solid #665567}
+#miniTitle{font-size:clamp(17px,2.2vw,25px);margin:3px 0;color:#f5d7b0}
+
+#miniStatus{font-size:16px;font-weight:bold;color:#f3c590;white-space:nowrap;text-align:right}
+#miniControls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#201c30;border-top:1px solid #665567;touch-action:none}
+.dpad,.mini-actions{display:flex;align-items:center;gap:7px}
+.dpad .move{min-width:51px;min-height:44px;font-size:18px}
+#miniAction{min-width:124px;min-height:45px;touch-action:none}
+
+
+#world{touch-action:none}
+#game.mini-active #stage{aspect-ratio:16/9;overflow:hidden}
+#game.mini-active #world{height:100%;aspect-ratio:auto}
+#game.mini-active .touch-controls{display:none!important}
+#game.mini-active #stage::after{display:none}
+#musicBtn[aria-pressed="false"]{color:#908399}
+@media(max-width:760px),(pointer:coarse){#miniPanel{padding:8px 10px;gap:5px;align-items:flex-start}#miniStatus{font-size:11px;white-space:normal;max-width:30%}#miniControls{padding:9px;gap:6px;flex-wrap:wrap}.dpad{gap:4px}.dpad .move{min-width:42px;min-height:42px}.mini-actions{gap:5px}#miniAction{min-width:95px;min-height:42px;padding:7px 10px}#dialog.narration #line{font-size:18px}.scene-hud .scene-title{font-size:16px}.scene-hud .where{font-size:10px}.scene-hud{max-width:53%}}
+@media(max-width:440px){#miniControls .mini-actions{margin-left:auto}.dpad .move{min-width:34px}.header-actions{gap:3px}.header-actions .quiet{padding:6px 7px}#miniTitle{font-size:16px}#miniPanel .eyebrow{font-size:8px}}
+@media(min-width:761px) and (min-height:600px){#app:has(#game.mini-active){width:min(100%,1320px,calc(177.78dvh - 435px))}}
+#game:fullscreen.mini-active #stage{max-height:calc(100dvh - 190px)}
+
+/* Dialogue never obscures the sprites or the ground. */
+#dialog{position:relative;inset:auto;margin:0;border-top:1px solid #8e796b;border-bottom:1px solid #4d3c4c;outline:0;box-shadow:none;min-height:108px;padding:14px 17px}
+#game:has(#dialog:not([hidden])) #stage{aspect-ratio:16/9;overflow:hidden}
+@media(min-width:761px) and (min-height:600px){#app:has(#dialog:not([hidden])){width:min(100%,1320px,calc(177.78dvh - 445px))}}
+@media(max-width:760px){#dialog{min-height:100px;padding:10px 12px}}
+#game:fullscreen:has(#dialog:not([hidden])) #stage{max-height:calc(100dvh - 160px)}
+
+/* A single gentle feedback pulse, preserving the same game frame until transition. */
+#miniFlash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+#miniFlash.fail{animation:mini-result .57s ease-out;background:#de263b70;box-shadow:inset 0 0 55px 12px #e1455c}
+#miniFlash.win{animation:mini-result .76s ease-out;background:#27c86a85;box-shadow:inset 0 0 55px 12px #83eea0}
+@keyframes mini-result{0%{opacity:0}22%{opacity:.85}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#miniFlash.fail,#miniFlash.win{animation:mini-result .55s linear;background:transparent;box-shadow:inset 0 0 0 5px currentColor}#miniFlash.fail{color:#d1475b}#miniFlash.win{color:#76dc9b}}
+
+/* New Year's cinematic: no movement controls or exit arrow, just the couple and light. */
+#finalGreeting{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10%;color:#fff0cd;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity 2.8s ease,transform 2.8s ease;text-align:center;text-shadow:0 2px #33243f,0 0 22px #eab667b5}
+#finalGreeting span{font:700 clamp(20px,4.8vw,53px)/1.13 Georgia,serif;letter-spacing:.015em}
+#finalGreeting strong{color:#ffa9b1;font-size:clamp(12px,2.5vw,28px);margin-top:.2em;text-shadow:0 0 20px #ffa7ad}
+#finalGreeting.visible{opacity:1;transform:translateY(0)}
+#game.cinematic #underbar,#game.cinematic #touchControls{display:none}
+#game.cinematic #stage{max-height:none}
+
+/* Standalone/mobile release: use the safe area and large touch targets. */
+@media (pointer:coarse){
+ #app{padding-top:max(9px,env(safe-area-inset-top));padding-right:max(9px,env(safe-area-inset-right));padding-bottom:max(9px,env(safe-area-inset-bottom));padding-left:max(9px,env(safe-area-inset-left))}
+ .header-actions .quiet,#autoBtn,#nextBtn,#miniSkip,#miniAction,.dpad .move{min-height:44px}
+ .dpad .move{min-width:44px}
+ #miniControls{justify-content:center}
+ #miniControls .mini-actions{margin-left:0}
+ #miniControls .dpad:empty{display:none}
+ #toast{max-width:95%;white-space:normal;text-align:center}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:550px){
+ #app{justify-content:flex-start;gap:5px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:max(4px,env(safe-area-inset-bottom));width:min(100%,calc(177.78dvh - 163px))}
+ header{min-height:34px}
+ footer{display:none}
+ #underbar,#miniPanel,#miniControls,.touch-controls{padding:5px 8px}
+ #underbar{min-height:42px}
+ .touch-controls .move{min-height:44px}
+ #dialog{min-height:84px;padding:8px}
+ #line{font-size:14px}
+ #titleScreen .title-content h1{font-size:clamp(28px,6dvh,47px)}
+}
+
+/* Keep navigation and touch targets accessible throughout play. */
+#app:fullscreen{width:100%;max-width:none;background:var(--bg);padding:8px;gap:6px;overflow:auto}
+#app:fullscreen footer, #game:has(#dialog:not([hidden])) .touch-controls,
+#game:has(.screen-overlay:not([hidden])) .touch-controls{display:none}
+#app:fullscreen header{flex:none}
+#app:fullscreen #game{min-height:0;display:flex;flex-direction:column;justify-content:center}
+#app:fullscreen #stage{min-height:0}
+#app:fullscreen #world{object-fit:contain}
+#app:fullscreen #game>:not(#stage){flex:none}
+#app:fullscreen .title-content h1{font-size:min(7.5vw,10dvh,105px)}
+@media(min-width:761px) and (min-height:551px){
+ #app:not(:fullscreen){width:min(100%,1320px,calc(177.78dvh - 315px))}
+ #app:not(:fullscreen):has(#dialog:not([hidden])){width:min(100%,1320px,calc(177.78dvh - 470px))}
+ #app:not(:fullscreen):has(.mini-active){width:min(100%,1320px,calc(177.78dvh - 450px))}
+}
+@media(max-width:550px){
+ .scene-hud:has(+ #objective[hidden]){max-width:94%}
+ .end-content{gap:5px;max-width:96%}
+ .end-content h1{font-size:clamp(23px,7vw,36px)}
+ #game:has(#endScreen:not([hidden])) #stage{min-height:195px}
+ #game:has(#endScreen:not([hidden])) #world{object-fit:contain}
+ #dialog{padding:10px 8px;gap:7px}
+ #speaker,#line{overflow-wrap:anywhere}
+ #nextBtn{min-height:44px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ #app,#app:fullscreen{height:100dvh;width:100%;max-width:none;gap:3px;justify-content:flex-start;padding:3px max(7px,env(safe-area-inset-right),env(safe-area-inset-left)) max(4px,env(safe-area-inset-bottom))}
+ header{flex:none;min-height:34px}
+ footer,#app #underbar,#miniPanel .eyebrow{display:none}
+ #game{min-height:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+ #game>:not(#stage){flex:none}
+ #game #stage{min-height:0;flex:1;aspect-ratio:auto}
+ #world{object-fit:contain}
+ #miniPanel,#miniControls,#dialog,#dialog.narration,.touch-controls{min-height:0;padding:4px 8px;align-items:center}
+ #miniTitle{font-size:15px;margin:0}
+ #dialog #line,#dialog.narration #line{font-size:14px;line-height:1.25}
+ #portrait{width:42px;height:42px}
+ .dialog-actions{justify-content:center;gap:2px}
+ #speaker{font-size:12px;margin-bottom:2px}
+ #titleScreen .title-content h1,.end-content h1{font-size:min(8vw,10dvh)}
+ .title-content{gap:5px}
+ .title-content .primary,.title-content .secondary{min-height:35px;padding:6px 14px}
+ .touch-controls .move{min-height:44px}
+}
