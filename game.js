@@ -176,7 +176,7 @@ function showReward(){
 $('rewardBtn').onclick=()=>{
  if(mode!=='end')return;
  if(!wonAll()){openMenu('missing');return}
- $('giftArt').src='winter.png';$('gift').showModal();gameSound.fx('sparkle');
+ $('giftArt').src=$('giftDownload').href;$('gift').showModal();gameSound.fx('sparkle');
 };
 $('closeGift').onclick=()=>$('gift').close();
 function replayMissing(i){
