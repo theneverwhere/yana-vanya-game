@@ -79,7 +79,7 @@ function bubble(s,x=320,y=36,bg='#211d2f'){ctx.font='bold 15px monospace';let li
 const fireLanes=['left','up','right'];
 const DELIVERY_ICONS=['bandage','ticket','phone','camera','dice','ball','heart','tea','beer','art','glove','chicken'];
 const DELIVERY_LABELS=['ПАНТЕНОЛ','БИЛЕТ','ЧАТ','ФОТО','КУБИК','МЯЧ','СЕРДЦЕ','КОФЕ','ПИВО','КАРТИНА','ПЕРЧАТКА','КУРИЦА'];
-const DELIVERY_TIME=62,DELIVERY_PREVIEW=3,DELIVERY_WRONG_PENALTY=2;
+const DELIVERY_TIME=60,DELIVERY_PREVIEW=3,DELIVERY_WRONG_PENALTY=2;
 class MiniGame{
  constructor(kind,onWin,onSignal=()=>{},onMusic=()=>{},onFx=()=>{}){this.fx=onFx;this.kind=kind;this.winCb=onWin;this.signalCb=onSignal;this.musicCb=onMusic;this.keys={};this.finished=false;this.setUp()}
  setUp(){const k=this.kind;this.t=0;this.score=0;this.miss=0;this.feedback='';this.flash=0;this.drag=null;this.keys={};this.speech='';this.speechTime=0;this.shutter=0;
