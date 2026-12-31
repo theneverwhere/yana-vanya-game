@@ -98,13 +98,24 @@ function afterDialogue(){
  if(phase==='pre'&&STORY[chapter].mini){openMini();return}
  completeScene();
 }
+const restartDelivery=$('restartDelivery');
+restartDelivery.onclick=()=>{
+ if(mode!=='mini'||mini?.kind!=='delivery'||mini.finished||paused())return;
+ $('miniFlash').classList.remove('win','fail');
+ mini.initDelivery();
+ mini.feedback='';mini.flash=0;
+ $('miniStatus').textContent=mini.status();
+};
 function openMini(){
  mode='mini';phase='mini';controls.left=controls.right=false;player.moving=false;$('hud').hidden=true;$('objective').hidden=true;$('dialog').hidden=true;
  setMiniUI(true);$('miniSkip').disabled=false;
  const kind=STORY[chapter].mini;
+ restartDelivery.hidden=kind!=='delivery';
+ restartDelivery.disabled=false;
  const session=new MiniGame(kind,()=>{
   if(mode!=='mini'||session!==mini)return;
   $('miniSkip').disabled=true;
+  restartDelivery.disabled=true;
   if(!saved.wins.includes(kind)){saved.wins.push(kind);save();updateHeader()}
   setTimeout(()=>{if(mode==='mini'&&mini===session)closeMini()},780);
  },miniPulse,bedMusic,(name,vol)=>gameSound.fx(name,vol));
@@ -244,6 +255,7 @@ function openMenu(kind){controls.left=controls.right=false;if(mini)mini.keys={};
  cvs.addEventListener('pointerdown',e=>canvasPointer(e,'down'));cvs.addEventListener('pointermove',e=>canvasPointer(e,'move'));cvs.addEventListener('pointerup',e=>canvasPointer(e,'up'));cvs.addEventListener('pointercancel',e=>canvasPointer(e,'up'));
  function keyName(e){return {KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',Space:'action',Enter:'action',KeyE:'action'}[e.code]}
  window.addEventListener('keydown',e=>{if(paused())return;let k=keyName(e);if(!k)return;
+ if(e.target===restartDelivery&&(e.code==='Enter'||e.code==='Space'))return;
  if(mode==='mini'){e.preventDefault();if(mini?.finished)return;if(!e.repeat)mini?.press(k);return}
  if(k==='action'){if(e.target instanceof HTMLButtonElement&&e.code==='Enter')return;e.preventDefault();if(!e.repeat)next();return}
  if(['left','right'].includes(k)){e.preventDefault();if(mode==='game'&&dlg<0){controls[k]=true;if(k==='left'&&auto)setAuto(false)}}});

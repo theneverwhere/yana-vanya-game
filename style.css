@@ -133,7 +133,8 @@
 #miniStatus{margin-left:auto}
 #miniSkip{margin-left:clamp(6px,3vw,42px);color:var(--muted);background:transparent}
 #miniControls .mini-actions{margin-left:auto}
-#miniControls:has(.dpad[hidden]):has(#miniAction[hidden]){display:none}
+#miniControls:has(.dpad[hidden]):has(#miniAction[hidden]):has(#restartDelivery[hidden]){display:none}
+#restartDelivery{min-height:44px;min-width:132px;margin-inline:auto;border-color:#ad8b7e;color:#f5d7b0}
 #miniControls:has(.dpad[hidden]) .mini-actions{margin-inline:auto}
 #miniControls:has(#miniAction[hidden]) .dpad{margin-inline:auto}
 #miniControls:has(#miniAction[hidden]) .mini-actions{display:none}
